@@ -1,0 +1,68 @@
+import java.util.*;
+import java.io.*;
+
+public class bookclub {
+    public static List<List<Integer>> adjacencyList;
+    public static boolean[] visitedNode;
+    public static int[] matchNode;
+    
+    public static void reset(boolean[] arr) {
+        for (int i = 0; i < arr.length; i++) {
+            arr[i] = false;
+        }
+    }
+    
+    public static void reset(int[] arr) {
+        for (int i = 0; i < arr.length; i++) {
+            arr[i] = -1;
+        }
+    }
+    
+    public static boolean tryMatch(int U) {
+        for (int v : adjacencyList.get(U)) {
+            if (visitedNode[v]) {
+                continue;
+            }
+            visitedNode[v] = true;
+            if (matchNode[v] == -1 || tryMatch(matchNode[v])) {
+                matchNode[v] = U;
+                return true;
+            }
+        }
+        return false;
+    }
+    
+    public static void main(String[] args) throws IOException {
+        Scanner sc = new Scanner(System.in);
+        
+        int numPeople = sc.nextInt();
+        int DoI = sc.nextInt();
+        
+        bookclub.adjacencyList = new ArrayList<>();
+        
+        for (int i = 0; i < numPeople; i++) {
+            adjacencyList.add(new ArrayList<Integer>());
+        }
+        
+        bookclub.visitedNode = new boolean[numPeople];
+        bookclub.matchNode = new int[numPeople];
+        
+        reset(bookclub.matchNode);
+        while (DoI-- > 0) {
+            int personA = sc.nextInt();
+            int personB = sc.nextInt();
+            bookclub.adjacencyList.get(personA).add(personB);
+        }
+        for (int k = 0; k < numPeople; k++) {
+            boolean res = tryMatch(k);
+            if (!res) { 
+                System.out.println("NO");
+                return;
+            } else {
+                reset(bookclub.visitedNode);
+            }
+        }
+        System.out.println("YES");
+        
+    }
+}
