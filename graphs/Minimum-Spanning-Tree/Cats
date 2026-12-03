@@ -1,0 +1,78 @@
+import java.util.*;
+import java.io.*;
+
+public class cats {
+    public static int shortestDist(int[] arr, boolean[] visited) {
+        int dist = Integer.MAX_VALUE;
+        int index = 0;
+        for (int i = 1; i < arr.length; i++) {
+            if (arr[i] < dist && visited[i] == false) {
+                index = i;
+                dist = arr[i];
+            }
+        }
+        return index;
+    }
+    
+    public static int weight(int[] arr) {
+        int total = 0;
+        for (int w : arr) {
+            total += w;
+        }
+        return total;
+    }
+    
+    public static void main(String[] args) throws IOException{
+        Scanner sc = new Scanner(System.in);
+        
+        int t = sc.nextInt();
+        
+        while (t-- > 0) {
+            int milk = sc.nextInt();
+            int cats = sc.nextInt();
+            
+            int[][] graph = new int[cats][cats];
+            int pairs = cats * (cats-1) / 2; 
+            
+            for (int k = 0; k < pairs; k++) {
+                int i = sc.nextInt();
+                int j = sc.nextInt();
+                int weight = sc.nextInt();
+                
+                graph[i][j] = weight;
+                graph[j][i] = weight;
+            }
+            
+            int[] dist = new int[cats];
+            for (int a = 0; a < cats; a++) {
+                if( a == 0) {
+                    dist[a] = 0;
+                } else {
+                    dist[a] = Integer.MAX_VALUE;
+                }
+            }
+            
+            boolean[] visited = new boolean[cats];
+            int allowance = milk - cats;
+            int start = 0;
+            int l = graph.length;
+            while (l-- > 0) {
+                int[] edges = graph[start];
+                for (int i = 0; i < edges.length; i++) {
+                    if (i == start || visited[i]) {
+                        continue;
+                    } 
+                    if (visited[i] == false) {
+                        dist[i] = Math.min(dist[i], edges[i]);
+                    }
+                }
+                visited[start] = true;
+                start = shortestDist(dist, visited);
+            }
+
+            if (weight(dist) <= allowance) {
+                System.out.println("yes");
+            } else { System.out.println("no"); }
+        }
+    }
+}
