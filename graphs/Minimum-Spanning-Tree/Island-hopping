@@ -1,0 +1,79 @@
+import java.util.*;
+import java.io.*;
+
+public class islandhopping {
+    
+    public static double sumArray(double[] arr) {
+        double total = 0.0;
+        for (double d : arr) {
+            total += d;
+        }
+        return total;
+    }
+    
+    public static int shortestDist(double[] arr, boolean[] crossed) {
+        int index = 1;
+        double dist = Double.MAX_VALUE;
+        for (int i = 1; i < arr.length; i++) {
+            if (arr[i] < dist && crossed[i] == false) {
+                index = i;
+                dist = arr[i];
+            }
+        }
+        return index;
+    }
+    
+    public static class Pair {
+        private double x;
+        private double y;
+        
+        public Pair(double x, double y) {
+            this.x = x;
+            this.y = y;
+        }
+        public double calculateDist(Pair other) {
+            return Math.sqrt(Math.pow(this.x - other.x, 2) + 
+            Math.pow(this.y - other.y, 2));
+        }
+    }
+    
+    public static void main(String[] args) throws IOException {
+        Scanner sc = new Scanner(System.in);
+        int testcases = sc.nextInt();
+        while(testcases-- > 0) {
+            int islands = sc.nextInt();
+            Pair[] islandList = new Pair[islands];
+            for (int i = 0; i < islands; i++) {
+                double xCoord = sc.nextDouble();
+                double yCoord = sc.nextDouble();
+                islandList[i] = new Pair(xCoord, yCoord);
+            }
+            
+            double[] dist = new double[islands];
+            boolean[] visited = new boolean[islands];
+            for (int j = 0; j < islands; j++) {
+                if ( j == 0) {
+                    dist[j] = 0.0;
+                } else {
+                    dist[j] = Double.MAX_VALUE;
+                }
+            }
+            int l = islands;
+            int startingIsland = 0;
+            while (l-- > 0) {
+                for (int k = 0; k < islands; k++) {
+                    if (k == startingIsland || visited[k]) {
+                        continue;
+                    }
+                    if (visited[k] == false) {
+                        dist[k] = Math.min(dist[k], 
+                        islandList[startingIsland].calculateDist(islandList[k]));
+                    }
+                }
+                visited[startingIsland] = true;
+                startingIsland = shortestDist(dist, visited);
+            }
+            System.out.println(sumArray(dist));     
+        }
+    }
+}
