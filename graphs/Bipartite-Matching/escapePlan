@@ -1,0 +1,104 @@
+// Context says that each robot need to find a hole to hide within set time limit; find the different possible locations a robot can hide, then graph it out 
+run kuhns algorithm to find number of possible matchings for each robot, each fail means said robot cannot find a location;
+
+
+
+
+import java.util.*;
+import java.io.*;
+
+public class escapeplan {
+    static Pair[] robotLocation;
+    static Pair[] holeLocation;
+    static List<List<Integer>> matching;
+    static boolean[] visited;
+    static int[] matched;
+    static double[] times = {5.0, 10.0, 20.0};
+    
+    static boolean tryMatch(int U) {
+        for (int v : matching.get(U)) {
+            if (visited[v]) {
+                continue;
+            }
+            visited[v] = true;
+            if (matched[v] == -1 || tryMatch(matched[v])) {
+                matched[v] = U;
+                return true;
+            }
+        }
+        return false;
+    }
+    
+    static String toString(double time, int escape) {
+        return "In " + (int) time + " seconds " + escape + " robot(s) can escape";
+    }
+    
+    public static class Pair {
+        private double x;
+        private double y;
+        
+        public Pair(double x, double y) {
+            this.x = x;
+            this.y = y;
+        }
+        public double calculateDist(Pair other) {
+            return Math.sqrt(Math.pow(this.x - other.x, 2) + 
+            Math.pow(this.y - other.y, 2));
+        }
+    }
+    
+    public static void main(String[] args) throws IOException{
+        Scanner sc = new Scanner(System.in);
+        int count = 0;
+        while(true) {
+            int robots = sc.nextInt();
+            if (robots == 0) { return; }
+            else if (count > 0) { System.out.println(""); }
+            System.out.println("Scenario " + ++count);
+            robotLocation = new Pair[robots];
+            for (int i = 0; i < robots; i++) {
+                robotLocation[i] = new Pair(sc.nextDouble(), 
+                sc.nextDouble());
+            }
+            int holes = sc.nextInt();
+            holeLocation = new Pair[holes];
+            for (int i = 0; i < holeLocation.length; i++) {
+                holeLocation[i] = new Pair(sc.nextDouble(), 
+                sc.nextDouble());
+            }
+            for (double time : times) {
+                matching = new ArrayList<>();
+                // build matching from robot to hole
+                for (int u = 0; u < robots; u++) {
+                    matching.add(new ArrayList<>());
+                    for (int i = 0; i < holes; i++) {
+                        double dist = robotLocation[u].
+                        calculateDist(holeLocation[i]);
+                        if (dist <= time*10) {
+                            matching.get(u).add(i);
+                        }
+                    }
+                }
+                
+                visited = new boolean[holes];
+                matched = new int[holes];
+                Arrays.fill(visited, false);
+                Arrays.fill(matched, -1);
+                
+                int escaped = 0;
+                for (int i = 0; i < robots; i++) {
+                    if (tryMatch(i)) {
+                        escaped += 1;
+                        Arrays.fill(visited, false);
+                    }
+                }
+                
+                System.out.println(toString(time, escaped));
+                
+            }
+            
+            
+            }
+            
+        }
+    }
