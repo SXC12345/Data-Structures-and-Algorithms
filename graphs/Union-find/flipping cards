@@ -1,0 +1,83 @@
+import java.util.*;
+import java.io.*;
+
+/* implement DSU, 
+for cards that share an Integer group them into one component, then if the 
+component has more cards or equal to the number of different integers
+it is possible for mike to win the game in the first round, if not
+it is impossible
+*/
+
+public class flippingcards {
+    public static int[] parent, sizes, edges;
+    
+/*    public static void union(int a, int b) {
+        int ultiParent = find(b);
+        int newParent = find(a);
+        for (int p = 0; p < parent.length; p++) {
+            if (ultiParent == parent[p]) {
+                parent[p] = newParent;
+            }
+        }
+       
+        sizes[newParent] = sizes[ultiParent] + sizes[newParent];
+        edges[newParent] = edges[ultiParent] + edges[newParent] + 1;
+        for (int k = 1; k < sizes.length; k++) {
+            if (parent[k] == newParent) {
+                sizes[k] = sizes[newParent];
+                edges[k] = edges[newParent];
+            }
+        }
+    }
+*/   
+    public static int find(int c) { // find ultimate parent
+        while (c != parent[c]) {
+            parent[c] = parent[parent[c]];
+            c = parent[c];
+        }
+        return c;
+    }
+    
+    public static void setDefault(int[] arr) {
+        for (int i = 0; i < arr.length; i++) {
+            arr[i] = i;
+        }
+    }
+    
+    public static void main(String[] args) throws IOException{
+        Scanner sc = new Scanner(System.in);
+        int tests = sc.nextInt();
+        while (tests-- >0) {
+            boolean passed = true;
+            int cards = sc.nextInt();
+            parent = new int[(2*cards)+1];
+            sizes = new int[(2*cards)+1];
+            edges = new int[(2*cards)+1];
+            setDefault(parent);
+            Arrays.fill(sizes, 1);
+
+            for (int i = 0; i < cards; i++) {
+                int front = sc.nextInt();
+                int back = sc.nextInt();
+                int parentFront = find(front);
+                int parentBack = find(back);
+                if (parentFront == parentBack) {
+                    edges[parentFront] += 1;
+                } else {
+                    parent[parentBack] = parentFront;
+                    sizes[parentFront] += sizes[parentBack];
+                    edges[parentFront] += edges[parentBack] + 1;
+                }
+                if (sizes[parentFront] < edges[parentFront]) {
+                    passed = false;
+                } 
+            }
+            if (passed) {
+                System.out.println("possible");
+            } else {
+                System.out.println("impossible");
+            }
+            
+        }
+    }
+}
