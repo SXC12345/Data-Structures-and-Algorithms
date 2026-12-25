@@ -1,0 +1,17 @@
+class Solution {
+    public boolean canPartition(int[] nums) {
+        if (Arrays.stream(nums).sum() % 2 == 1) {return false;}
+        int S = Arrays.stream(nums).sum() / 2;
+        int[][] dp = new int[nums.length + 1][S + 1];
+        for (int i = 0; i < dp.length; i++) {dp[i][0] = 0;}
+        for (int j = 0; j < dp[0].length; j++) {dp[0][j] = 0;}
+        for (int k = 1; k < dp.length; k++) {
+            for (int l = 1; l < dp[0].length; l++) {
+                if (nums[k-1] <= l) {dp[k][l] = Math.max(dp[k-1][l], dp[k-1][l - nums[k-1]] + nums[k-1]);}
+                else {dp[k][l] = dp[k-1][l];}
+            }
+        }
+        return dp[nums.length][S] == S ? true : false;
+    }
+}
+// split target sum into 2, then find if the subset adding to the sum exists. Applies textbook 0/1 knapsack dp
