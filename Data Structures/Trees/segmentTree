@@ -1,0 +1,27 @@
+public class segmentTree {
+    // for Segment tree containing the max values for each range
+    static int[] tree = new int[n*4]; static int[] arr = new int[n];
+    static void build(int index, int low, int high) {
+        if (low == high) {
+            tree[index] = arr[low];
+            return;
+        }
+        int mid = low + (high- low) / 2;
+        build(2 * index + 1, low, mid);
+        build(2 * index + 2, mid + 1, high);
+        tree[index] = Math.max(tree[2 * index + 1], tree[2 * index + 2]);
+    }
+
+    static int query(int index, int low, int high, int l, int r) {
+        if (low >= l && high <= r) {
+            return tree[index];
+        }
+        if (low > r || high < l) {
+            return Integer.MIN_VALUE;
+        }
+        int mid = low + (high - low)/2;
+        int left = query(2*index + 1, low, mid, l, r);
+        int right = query(2*index + 2, mid + 1, high, l, r);
+        return Math.max(left, right);
+    }
+}
